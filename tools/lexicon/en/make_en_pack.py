@@ -4,7 +4,7 @@
   z＝每音節注音（空白分開）。聲母欄是 ㄧ、ㄨ、ㄤ… 這種滑音或母音開頭的，當作沒有子音，只留韻。英文沒有聲調，不加調號。
   p＝常用度換成主詞庫的尺度：英文前 x% → 主詞庫常用度第 (1−x%) 分位，兩邊混排才公平。
   s＝拼字分段（go-ing），AI 參考列用。另一種聽法不收：拿來比對會讓 ㄢ／ㄣ／ㄤ 互押（1.1 Andy 實測）。
-FIX＝Andy 實測改的讀音（整串 z，蓋過字表）；-day 結尾一律ㄟ、com-／con- 一律ㄤ、首音節 -an／-am 一律ㄣ。
+FIX＝en-fix.json 逐字修正（整串 z，蓋過字表與下面的規則）；-day 結尾一律ㄟ、com-／con- 一律ㄤ、首音節 -an／-am 一律ㄣ。
 最後把 v10-en 加進 data/packs/index.json 的附加包（make_packs.py 重跑時會保留）。"""
 import hashlib, json
 from pathlib import Path
@@ -13,8 +13,7 @@ ROOT = HERE.parents[2]
 PACKS = ROOT / 'data/packs'
 PID, NAME, DESC = 'v10-en', '英文詞彙', '高中 7000 單字與常用口語'
 CONS = set('ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ')
-FIX = {'complete': 'ㄎㄤ ㄌㄧ', 'wednesday': 'ㄨㄣ ㄉㄟ',
-       'fantastic': 'ㄈㄣ ㄊㄝ ㄊㄧ', 'champion': 'ㄔㄨㄣ ㄆㄧㄣ', 'hamburger': 'ㄏㄣ ㄅㄦ ㄍㄦ'}
+FIX = json.loads((HERE / 'en-fix.json').read_text(encoding='utf-8'))   # 逐字修正（Andy 實測、Duet 審查交回的都併進這個檔）
 
 zp = sorted(json.loads(l)['p'] for f in sorted((PACKS / 'v10').glob('c*.json')) for l in open(f, encoding='utf-8'))
 def p_of(pct): return zp[min(len(zp) - 1, int(max(0.02, 1 - pct / 100) * len(zp)))]

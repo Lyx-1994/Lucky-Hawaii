@@ -397,7 +397,7 @@
 {"w":"appetite","z":"ㄟ ㄆㄜ ㄊㄞ","p":203,"s":"ap-pe-tite"}
 {"w":"applaud","z":"ㄜ ㄆㄛ","p":1,"s":"ap-plaud"}
 {"w":"applause","z":"ㄜ ㄆㄛ","p":6,"s":"ap-plause"}
-{"w":"apple","z":"ㄟ ㄆㄛ","p":7824,"s":"ap-ple"}
+{"w":"apple","z":"ㄝ ㄆㄡ","p":7824,"s":"ap-ple"}
 {"w":"appliance","z":"ㄜ ㄆㄞ ㄣ","p":2,"s":"ap-pli-ance"}
 {"w":"applicable","z":"ㄟ ㄆㄧ ㄎㄜ ㄅㄛ","p":8,"s":"ap-pli-ca-ble"}
 {"w":"applicant","z":"ㄟ ㄆㄧ ㄎㄣ","p":13,"s":"ap-pli-cant"}
@@ -3726,7 +3726,7 @@
 {"w":"helicopter","z":"ㄏㄝ ㄌㄧ ㄎㄚ ㄊㄜ","p":29,"s":"he-li-cop-ter"}
 {"w":"helium","z":"ㄏㄧ ㄌㄧ ㄣ","p":1,"s":"he-li-um"}
 {"w":"hell","z":"ㄏㄠ","p":372,"s":"hell"}
-{"w":"hello","z":"ㄏㄝ ㄌㄡ","p":7824,"s":"hel-lo"}
+{"w":"hello","z":"ㄏㄚ ㄌㄡ","p":7824,"s":"hel-lo"}
 {"w":"helm","z":"ㄏㄠ","p":4,"s":"helm"}
 {"w":"helmet","z":"ㄏㄝ ㄇㄜ","p":75,"s":"hel-met"}
 {"w":"help","z":"ㄏㄠ","p":7824,"s":"help"}
@@ -4949,7 +4949,7 @@
 {"w":"meteor","z":"ㄇㄧ ㄊㄧ ㄜ","p":2,"s":"me-te-or"}
 {"w":"meter","z":"ㄇㄧ ㄊㄜ","p":203,"s":"me-ter"}
 {"w":"methane","z":"ㄇㄝ ㄙㄟ","p":2,"s":"meth-ane"}
-{"w":"method","z":"ㄇㄝ ㄙㄛ","p":708,"s":"me-thod"}
+{"w":"method","z":"ㄇㄝ ㄙㄜ","p":708,"s":"me-thod"}
 {"w":"methodology","z":"ㄇㄝ ㄙㄛ ㄉㄚ ㄌㄛ ㄐㄧ","p":8,"s":"me-tho-do-lo-gy"}
 {"w":"metric","z":"ㄇㄝ ㄑㄧ","p":13,"s":"met-ric"}
 {"w":"metro","z":"ㄇㄝ ㄔㄡ","p":203,"s":"me-tro"}
