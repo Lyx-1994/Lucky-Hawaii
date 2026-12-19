@@ -55,3 +55,14 @@ data/core library.no_wiredo.txt
 data/core library.txt
 data/wordlist.json
 __pycache__/
+# 開發用（測試、詞庫工具、建置腳本、Worker、舊版對照、npm 設定）：只留本機，GitHub 只放網站本身（2026-12-19）
+tests/
+tools/
+scripts/
+worker/
+legacy/
+package.json
+package-lock.json
+playwright.config.mjs
+node_modules/
+test-results/
