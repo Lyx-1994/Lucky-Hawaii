@@ -2,9 +2,9 @@
   "id": "v10-poem",
   "name": "古詩詞",
   "description": "古詩詞與文言",
-  "version": "v10.cd61e7afcb",
-  "hash": "cd61e7afcba3bacf8980aa518917031394ab2e9bc877f28b058485aa9ba2132d",
-  "entries": 1864,
+  "version": "v10.22c1762c05",
+  "hash": "22c1762c05fe681c7f56bb3438b7b20cb79a8f29ee1dc1a3dda573609adca340",
+  "entries": 1820,
   "chunks": 1,
   "licence": "CC-BY-SA-4.0",
   "licence_files": [
