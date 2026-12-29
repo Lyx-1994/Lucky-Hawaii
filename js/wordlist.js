@@ -564,7 +564,7 @@
                     if (rhymes[i].notFound) continue;
                     const eff = _effInitial(syllables[i]);
                     const target = rhymes[i].initial || rhymes[i].rhyme;
-                    if (eff !== target) { match = false; break; }
+                    if (!(rhymes[i].alts || [target]).includes(eff)) { match = false; break; }
                 }
                 if (match) candidates.push(entry.w);
             }

@@ -288,7 +288,7 @@
                 // 韻母比對與韻腳地圖共用同一個判定（MAP-01）
                 const ok = rhymeMode === 'rhyme'
                     ? infos.some(x => lhRhymeMatch(getZhuyinRhyme(x.zhuyin), req.rhyme, false))
-                    : infos.some(x => _effInitial(x.zhuyin) === (req.initial || req.rhyme));
+                    : infos.some(x => (req.alts || [req.initial || req.rhyme]).includes(_effInitial(x.zhuyin)));
                 if (!ok) return false;
             }
             return true;
@@ -321,7 +321,7 @@
                 lenDesc = `${currentRhymes.length}字`;
                 rhymeDesc = currentRhymes.map((r, i) => {
                     if (r.isWild || r.notFound) return `第${i + 1}字不限`;
-                    return isTail ? `第${i + 1}字韻母：${r.rhyme || r.zhuyin}` : `第${i + 1}字聲母：${r.initial || r.rhyme}`;
+                    return isTail ? `第${i + 1}字韻母：${r.rhyme || r.zhuyin}` : `第${i + 1}字聲母：${r.alts ? r.alts.join('或') : r.initial || r.rhyme}`;
                 }).join('、');
             } else {
                 lenDesc = ({ 2: '2字', 3: '3字', 4: '4字以上' })[filterWordLen] || '2～4字';

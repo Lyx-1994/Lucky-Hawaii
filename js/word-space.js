@@ -1,6 +1,6 @@
 // 本地伺服器＝本機或區網私有 IP（手機測試.command 讓同一個 Wi‑Fi 的 iPhone／iPad 連進來，也算本地：有齒輪、輔助線、開發者功能）
 const LH_LOCAL_HOST = (() => { try { return /^(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(location.hostname); } catch (e) { lhWarn('讀不到網址主機名稱', e); return false; } })();
-const LH_BUILD = '雙胞胎';   // 本地測試代號（台灣小吃系列）：每輪改完換一個，Andy 看標題後面的小字就知道是不是最新版（只有本地顯示）
+const LH_BUILD = '麻花捲';   // 本地測試代號（台灣小吃系列）：每輪改完換一個，Andy 看標題後面的小字就知道是不是最新版（只有本地顯示）
 // ===== 黑洞開關（Andy）：BLACK_HOLE_ONLINE＝線上版有沒有黑洞。改成 true、升版 push 就上線；本地永遠有（方便調） =====
 const BLACK_HOLE_ONLINE = true;   // 0.98.43：Andy 調好參數、寫進預設，線上開
 const LH_SP_BH = LH_LOCAL_HOST || BLACK_HOLE_ONLINE;
@@ -82,12 +82,19 @@ function lhEnReading(p) {
     return wordPhoneticMap.get(p.toLowerCase().replace(/’/g, "'")) || null;
 }
 function lhEnEntry(w) { return Array.isArray(wordlistData) ? wordlistData.find(e => e.w === w) : null; }
+// c＝這個音節的輕子音（字表寫 (ㄅ)ㄌㄝ）：唸快了兩個都說得通，ㄌㄝ、ㄅㄝ 都算（1.2 Andy）
+function lhSylAlts(zy, c) {
+    if (!c) return [zy];
+    const rest = getZhuyinInitial(zy) ? zy.slice(1) : zy;
+    return [zy, ...[...c].map(x => x + rest)];
+}
 
 // 每個字的目標讀音：整個詞在詞庫裡就用詞庫的讀音（破音字才準），否則逐字取主要讀音。* 回 null；查不到的字回 { miss: true }
 function _lhWsTarget(cs) {
     const ez = cs.length === 1 && lhEnReading(cs[0]);
     if (ez) {   // 英文字：每個音節一個目標，tone 0＝不比聲調
-        return ez.split(' ').map(zy => ({ zy, rhyme: getZhuyinRhyme(zy), tone: 0 }));
+        const c = (lhEnEntry(cs[0]) || {}).c || [];
+        return ez.split(' ').map((zy, i) => ({ zy, rhyme: getZhuyinRhyme(zy), tone: 0, alts: lhSylAlts(zy, c[i]) }));
     }
     const z = cs.includes('*') ? null : ((typeof lhCwReading === 'function' && lhCwReading(cs.join(''))) || wordPhoneticMap.get(cs.join('')));
     const syl = z && z.split(' ').length === cs.length ? z.split(' ') : null;
@@ -111,7 +118,7 @@ function _lhWsTarget(cs) {
 function lhWsMatch(entries, target, word, { mode = 'rhyme', tone, strict, hidden } = {}) {
     const n = target.length, out = [];
     const rhymeOk = (zy, t) => lhRhymeMatch(getZhuyinRhyme(zy), t.rhyme, strict);
-    const initOk = (zy, t) => _effInitial(zy) === _effInitial(t.zy);
+    const initOk = (zys, t) => zys.some(z => (t.alts || [t.zy]).some(u => _effInitial(z) === _effInitial(u)));   // 任一種唸法對上就算
     for (const e of entries) {
         if (e.w === word || (hidden && hidden.has(e.w))) continue;
         const syl = e.z.split(' ');
@@ -121,10 +128,10 @@ function lhWsMatch(entries, target, word, { mode = 'rhyme', tone, strict, hidden
         for (let i = 0; i < n && ok; i++) {
             const t = target[i];
             if (!t) continue;
-            const zy = stripTone(syl[i]);
+            const zy = stripTone(syl[i]), zys = lhSylAlts(zy, e.c && e.c[i]);
             if (tone && t.tone && getZhuyinTone(syl[i]) !== t.tone) ok = false;
-            else if (mode === 'initial') ok = initOk(zy, t);
-            else if (mode === 'same') { if (zy === t.zy) same = true; else ok = rhymeOk(zy, t) || initOk(zy, t); }
+            else if (mode === 'initial') ok = initOk(zys, t);
+            else if (mode === 'same') { if (zys.some(z => (t.alts || [t.zy]).includes(z))) same = true; else ok = rhymeOk(zy, t) || initOk(zys, t); }
             else ok = rhymeOk(zy, t);
         }
         if (ok && (mode !== 'same' || same)) out.push(e);
@@ -1119,7 +1126,7 @@ function _lhSpToneBuild(cfg) {
     // 2026-11-25 Andy：每排開頭寫這個位置要押的音標（押母音＝韻母、押子音／同讀音看聲母），不是國字；多個詞就「ㄥ/ㄚ」並列，* 寫＊
     const qs = (typeof lhWsQuery === 'function' && lhWsQuery(_lhWs.input)) || [], Ts = qs.map(_lhWsTarget);
     const fmt = zy => lastSearchType === 'pinyin' ? zhuyinToPinyin(zy) : zy;
-    const phon = i => [...new Set(Ts.map(T => { const t = T[i]; return t === undefined ? '' : !t ? '＊' : t.miss ? '' : fmt(_lhWs.mode === 'rhyme' ? t.rhyme : _effInitial(t.zy)); }).filter(Boolean))].join('/');
+    const phon = i => [...new Set(Ts.map(T => { const t = T[i]; return t === undefined ? '' : !t ? '＊' : t.miss ? '' : _lhWs.mode === 'rhyme' ? fmt(t.rhyme) : (t.alts || [t.zy]).map(z => fmt(_effInitial(z))).join('/'); }).filter(Boolean))].join('/');
     box.replaceChildren(...has.slice(0, 6).map((ts, i) => {
         const row = _lhWsEl('div', 'ws-pos ws-tone-row');
         row.setAttribute('role', 'group');

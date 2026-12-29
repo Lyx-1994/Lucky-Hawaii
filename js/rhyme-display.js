@@ -53,12 +53,13 @@
                     const out = [];
                     // 整詞查詞庫（解決破音字問題）；找不到才逐字取第一讀音
                     const word = chars.join('');
-                    let wordlistSyllables = null;
+                    let wordlistSyllables = null, light = [];   // light：英文每音節的輕子音
                     const ez = chars.length === 1 && typeof lhEnReading === 'function' && lhEnReading(word);
                     if (ez) {
                         // 英文字：每個音節一格，標籤用拼字分段（go-ing）
                         wordlistSyllables = ez.split(' ');
-                        const sp = (lhEnEntry(word) || {}).s;
+                        const { s: sp, c = [] } = lhEnEntry(word) || {};
+                        light = c;
                         chars = sp && sp.split('-').length === wordlistSyllables.length ? sp.split('-') : wordlistSyllables;
                     } else if (wordPhoneticMap && word.length > 1) {
                         const z = wordPhoneticMap.get(word);
@@ -106,7 +107,8 @@
                              zhuyin[0] === 'ㄨ' ? 'ㄨ' : rhyme);
                         const familyId = RHYME_TO_FAMILY[rhyme];
                         const familyLabel = familyId !== undefined ? RHYME_FAMILIES[familyId].label : rhyme;
-                        out.push({ char, zhuyin, initial: effectiveInitial, rhyme, familyLabel });
+                        const alts = light[i] && lhSylAlts(zhuyin, light[i]).map(_effInitial);   // 子音可以是哪幾個
+                        out.push({ char, zhuyin, initial: effectiveInitial, rhyme, familyLabel, ...(alts && { alts }) });
                     }
                     return out;
                 };
@@ -150,7 +152,7 @@
                     if (r.isWild) return `<span class="rhyme-label" style="opacity:0.4">＊</span>`;
                     if (r.notFound) return `<span class="rhyme-not-found" title="${r.char} 未收錄於字庫">∅<button class="report-char-btn" onclick="reportMissingChar('${r.char}')">回報</button></span>`;
                     return r.initial
-                        ? `<span class="rhyme-label">${fmt(r.initial)}</span>`
+                        ? `<span class="rhyme-label">${(r.alts || [r.initial]).map(fmt).join('/')}</span>`
                         : `<span style="font-size:0.72rem;color:var(--text-secondary)">∅</span>`;
                 })(r));
                 display.innerHTML = '子音　' + (parts.length ? parts.join('　') : '<span style="font-size:0.82rem;color:var(--text-secondary)">無聲母</span>');
